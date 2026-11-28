@@ -29,19 +29,21 @@ export const SUBJECTS = {
   logistics_supply_chain: "Logistics, Supply Chain & Transport",
   law_social_sciences: "Law & Social Sciences",
   arts_design_media: "Arts, Design & Media",
+  aviation_pilot_training: "Aviation & Pilot Training",
 };
 
 // Reviewed keyword rules -> subject tags. A programme can carry several tags.
 const SUBJECT_RULES = [
-  [/artificial intelligence|computing|blockchain|fintech|digital marketing|\bit\b/i, "computing_data_ai"],
+  [/artificial intelligence|computing|computer (?:science|engineering)|blockchain|fintech|digital marketing|\bit\b/i, "computing_data_ai"],
   [/nursing|health|\bos[sa]\b|elderly|care\b|alzheimer|disabilit|social & health|social care/i, "health_nursing"],
   [/account|finance|fintech|money laundering|\baml\b|credit management|blockchain|cryptocurrency/i, "accounting_finance"],
   [/hospitality|tourism|travel|chef|culinary/i, "hospitality_tourism"],
-  [/construction|quantity surveying/i, "engineering_built_environment"],
+  [/construction|quantity surveying|\bengineering\b/i, "engineering_built_environment"],
   [/education|childhood/i, "education"],
   [/supply chain|logistics|air transport/i, "logistics_supply_chain"],
-  [/fashion/i, "arts_design_media"],
-  [/management|business|governance|human resource|retail|compliance|dba|project/i, "business_management"],
+  [/fashion|interior design|visual communication|digital media/i, "arts_design_media"],
+  [/linguistics|literature/i, "law_social_sciences"],
+  [/management|business|governance|human resource|retail|compliance|dba|\bmba\b|economics|project/i, "business_management"],
 ];
 
 export function subjectsFor(title) {
@@ -58,7 +60,7 @@ export function levelFor(title, frameworkLevel, unit) {
   if (/top.?up/.test(t)) return "top_up";
   if (/postgraduate/.test(t)) return "pg_cert_diploma";
   if (/^master|m\.sc|msc|mba|\bma\b/.test(t)) return "master";
-  if (/bachelor|b\.sc|bsc|\bba\b/.test(t)) return "bachelor";
+  if (/bachelor|b\.sc|bsc|\bba\b|\bb\.a\./.test(t)) return "bachelor";
   if (/foundation/.test(t)) return "foundation";
   if (/diploma|certificate/.test(t)) return "cert_diploma";
   return null;
@@ -103,7 +105,7 @@ function readAccordion(html, institutionId, page) {
       const display = !ects && tag && !new RegExp(tag, "i").test(title) ? `${tag} in ${title}` : title;
       out.push({
         title: display, institution_id: institutionId, page,
-        framework, framework_level: lvl ? +lvl : null, framework_label: fw.trim(),
+        framework, framework_level: lvl ? +lvl : null, framework_label: /^(MQF|EQF)\b|^$/.test(fw.trim()) ? fw.trim() : null,
         credits: ects ? { value: +ects[1], unit: "ECTS" } : null,
         stream,
       });
@@ -136,12 +138,18 @@ const STREAM_SUBJECT = {
   hospitality: "hospitality_tourism",
   fashion: "arts_design_media",
   it: "computing_data_ai",
+  aviation: "aviation_pilot_training",
 };
 
 export const SEED_PAGES = [
   ["idea-malta", "idea-college-malta.html", readAccordion],
   ["idea-uae", "idea-academy-uae.html", readAccordion],
   ["fondazione-doria", "fondazione-doria.html", readAccordion],
+  ["frederick-university", "frederick-university.html", readAccordion],
+  ["pa-college", "pa-college.html", readAccordion],
+  ["york-europe-campus", "university-of-york-europe-campus.html", readAccordion],
+  ["western-macedonia", "university-of-western-macedonia.html", readAccordion],
+  ["cyprus-airways-flight-academy", "cyprus-airways-flight-academy.html", readAccordion],
 ];
 
 export function readSeeds(root) {
