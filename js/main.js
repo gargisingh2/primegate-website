@@ -113,20 +113,6 @@
     f.addEventListener("click", function () { f.classList.toggle("flipped"); });
   });
 
-  /* ---- Institution marquee: duplicate tiles for a seamless loop ---- */
-  document.querySelectorAll("[data-marquee]").forEach(function (track) {
-    if (track.getAttribute("data-cloned")) return;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-    var originals = Array.prototype.slice.call(track.children);
-    originals.forEach(function (node) {
-      var clone = node.cloneNode(true);
-      clone.setAttribute("aria-hidden", "true");
-      track.appendChild(clone);
-    });
-    track.setAttribute("data-cloned", "true");
-  });
-
   /* ---- Tabs ---- */
   document.querySelectorAll("[data-tabs]").forEach(function (group) {
     var btns = group.querySelectorAll(".tabs__btn");

@@ -311,15 +311,13 @@
     if (inst.url) h += '<p class="src"><a href="' + esc(p.u) + '">See all programmes at ' + esc(inst.name) + "</a></p>";
     return h;
   }
-  // Institutions we work with that have no listed programmes (Ajman, Alpine, AUE,
-  // the ApplyBoard network): when a search names one, offer its enquiry route.
+  // Institutions we work with that have no listed programmes (Ajman, Alpine, AUE): when a search names one, offer its enquiry route.
   function knownInstitutionsHtml() {
     if (!state.q) return "";
     var toks = tokens(state.q);
     var hits = [];
     var test = function (name) { var n = norm(name); return toks.every(function (t) { return t.length >= 3 ? prefixMatch(n, t) : wordMatch(n, t); }); };
     data.institutions.forEach(function (i) { if (!i.count && test(i.name)) hits.push({ key: i.id, name: i.name, how: "Admissions Partner · " + i.location }); });
-    (data.network || []).forEach(function (n) { if (test(n.name)) hits.push({ key: n.key, name: n.name, how: "Available through our ApplyBoard partnership · " + n.country }); });
     if (!hits.length) return "";
     return hits.slice(0, 3).map(function (h) {
       return '<div class="results-more"><strong>' + esc(h.name) + "</strong> (" + esc(h.how) + "): no programmes are listed here yet. " +

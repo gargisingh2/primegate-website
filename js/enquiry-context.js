@@ -83,11 +83,7 @@
       ]);
     } else if (instId) {
       var i = insts[instId];
-      if (i) { show(i.name, ["Location: " + i.location]); return; }
-      // Network institutions (ApplyBoard): matched by a short key from the directory links.
-      var key = instId.toLowerCase();
-      var n = (dir.network || []).filter(function (x) { return x.logo.replace(/^uni-|\.png$/g, "") === key; })[0];
-      if (n) show(n.name, ["Country: " + n.country, "Available through Primegate Consultancy's ApplyBoard partnership"]);
+      if (i) show(i.name, ["Location: " + i.location]);
     }
   }).catch(function () { /* context is optional: the form still works on its own */ });
 })();

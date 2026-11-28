@@ -19,7 +19,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const { institutions, network = [] } = JSON.parse(read("data/institutions.json"));
+const { institutions } = JSON.parse(read("data/institutions.json"));
 const instById = Object.fromEntries(institutions.map((i) => [i.id, i]));
 const enrichment = {};
 const enrichDir = path.join(ROOT, "data", "enrichment");
@@ -134,8 +134,6 @@ write("data/programmes.json", JSON.stringify({
   levels: LEVELS, subjects: SUBJECTS,
   institutions: institutions.map((i) => ({ id: i.id, name: i.name, url: i.url, location: i.location, country: i.country, region: i.region, relationship: i.relationship, count: counts[i.id] || 0, ...(OWNER[i.id] && OWNER[i.id].fee_note ? { fn: OWNER[i.id].fee_note } : {}),
     ...(PAGES.institutions[i.id] ? { in: PAGES.institutions[i.id].intake, la: PAGES.institutions[i.id].language } : {}) })),
-  // Directory-only institutions (no listed programmes): lets the finder offer an enquiry route.
-  network: network.map((n) => ({ key: n.logo.replace(/^uni-|\.png$/g, ""), name: n.name, country: n.country })),
   programmes,
 }) + "\n");
 
@@ -162,7 +160,7 @@ ${rows}
         </tbody>
       </table>
     </div>
-    <p class="portfolio-note">Plus universities and colleges in Canada and the UK available through our ApplyBoard partnership - see <a href="/higher-education#north-america">the full directory</a>. Intakes, entry requirements and fees are confirmed per student. Last updated ${new Date().toISOString().slice(0, 10)}.</p>
+    <p class="portfolio-note">Intakes, entry requirements and fees are confirmed per student. Last updated ${new Date().toISOString().slice(0, 10)}.</p>
     <!-- portfolio:end -->`;
 let partner = read("agent-partnership.html");
 if (partner.includes("<!-- portfolio:start")) {
