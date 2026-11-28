@@ -583,7 +583,7 @@
   },
   "frederick-university": {
     "fee_label": "Tuition",
-    "fee_note": "2026-27 tuition. Visa, deposit and application fees are paid in addition and are set out in writing at offer stage.",
+    "fee_note": "2026-27 tuition. Primegate Consultancy shares the full payment plan with your offer.",
     "programmes": {
       "BSc Civil Engineering": {
         "fee": 6720,
@@ -659,7 +659,7 @@
   },
   "pa-college": {
     "fee_label": "Total tuition, 4 years",
-    "fee_note": "2026-27 tuition. Fees are confirmed in writing at offer stage.",
+    "fee_note": "2026-27 tuition. Primegate Consultancy shares the full payment plan with your offer.",
     "programmes": {
       "B.A. (Hons) Business Administration: General Business Administration": {
         "fee": 17000,
@@ -674,14 +674,13 @@
         "years": 4
       },
       "B.A. (Hons) Business Administration: Accounting and Finance": {
-        "fee": 32000,
         "years": 4
       }
     }
   },
   "york-europe-campus": {
     "fee_label": "Tuition per year",
-    "fee_note": "2026-27 tuition (EUR 31,600 for the full four-year degree). A registration fee is paid with the advance. Fees are confirmed in writing at offer stage.",
+    "fee_note": "2026-27 tuition. Primegate Consultancy shares the full payment plan with your offer.",
     "programmes": {
       "Business Studies BA (Hons): Accounting and Finance": {
         "fee": 7900,
@@ -727,7 +726,7 @@
   },
   "western-macedonia": {
     "fee_label": "Total tuition, 4 years",
-    "fee_note": "2026-27 tuition. Fees are confirmed in writing at offer stage.",
+    "fee_note": "2026-27 tuition. Primegate Consultancy shares the full payment plan with your offer.",
     "programmes": {
       "B.Sc. Economics and Sustainable Development": {
         "fee": 18000,
@@ -737,7 +736,7 @@
   },
   "cyprus-airways-flight-academy": {
     "fee_label": "Total programme fee",
-    "fee_note": "2026-27 fee, paid in three instalments. Primegate Consultancy confirms what it covers in writing at offer stage.",
+    "fee_note": "2026-27 fee. Primegate Consultancy shares the full payment plan and what the fee covers with your offer.",
     "programmes": {
       "Integrated ATPL Course": {
         "fee": 72000

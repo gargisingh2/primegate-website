@@ -368,29 +368,86 @@
     });
   }
 
-  /* ---- Blog TOC: mark the section being read (aria-current drives the highlight) ---- */
+  /* ---- "On this page" contents: mark the section being read (aria-current drives the highlight).
+     On institution pages the bar is sticky under the header: measure it so anchors and the highlight clear both. ---- */
   var toc = document.querySelector("[data-toc]");
   if (toc) {
     var tocLinks = Array.prototype.slice.call(toc.querySelectorAll('a[href^="#"]'));
     var heads = tocLinks.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); }).filter(Boolean);
+    var tocBar = toc.closest(".section--toc");
+    var tocList = toc.querySelector("ol");
+    var root = document.documentElement;
+    var offset = 140;
+    var measure = function () {
+      if (!tocBar) return;
+      var h = header ? header.offsetHeight : 84;
+      root.style.setProperty("--hdr-h", h + "px");
+      root.style.setProperty("--toc-h", tocBar.offsetHeight + "px");
+      offset = h + tocBar.offsetHeight + 50;
+      if (tocList) toc.toggleAttribute("data-more", tocList.scrollWidth - tocList.clientWidth - tocList.scrollLeft > 4);
+    };
     var setCurrent = function (id) {
       tocLinks.forEach(function (a) {
-        if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
+        var on = a.getAttribute("href") === "#" + id;
+        if (on) {
+          if (a.getAttribute("aria-current") !== "true" && tocBar && tocList) {
+            // keep the active chip in view inside the bar (horizontal only; never scrolls the page)
+            var li = a.parentNode, target = li.offsetLeft - (tocList.clientWidth - li.offsetWidth) / 2;
+            if (tocList.scrollTo) tocList.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+            else tocList.scrollLeft = Math.max(0, target);
+          }
+          a.setAttribute("aria-current", "true");
+        } else a.removeAttribute("aria-current");
       });
     };
     // The current section is the last heading that has scrolled above the top band of the screen.
     var pickCurrent = function () {
-      var line = 140, current = null;
-      heads.forEach(function (h) { if (h.getBoundingClientRect().top - line <= 0) current = h; });
+      var current = null;
+      heads.forEach(function (h) { if (h.getBoundingClientRect().top - offset <= 0) current = h; });
       if (current) setCurrent(current.id);
       else tocLinks.forEach(function (a) { a.removeAttribute("aria-current"); });
     };
+    // Chip clicks: smooth-scroll to the section, then correct once the scroll settles so the heading always
+    // lands just under the header and the bar, never behind them. The position comes from layout offsets
+    // (not getBoundingClientRect) so the not-yet-revealed "reveal" transforms cannot throw it off.
+    var docY = function (el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+    var jumpTo = function (el, instant) {
+      var land = function () { return Math.max(0, docY(el) - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)); };
+      window.scrollTo({ top: land(), behavior: instant ? "instant" : "smooth" });
+      var last = -1, still = 0, tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        var y = window.pageYOffset;
+        still = Math.abs(y - last) < 1 ? still + 1 : 0;
+        last = y;
+        if (still >= 3 || tries > 60) {
+          clearInterval(timer);
+          if (Math.abs(land() - window.pageYOffset) > 2) window.scrollTo({ top: land(), behavior: "instant" });
+        }
+      }, 80);
+    };
+    if (tocBar) toc.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var el = document.getElementById(a.getAttribute("href").slice(1));
+      if (!el) return;
+      e.preventDefault();
+      if (history.pushState) history.pushState(null, "", a.getAttribute("href"));
+      jumpTo(el);
+    });
+    if (tocBar && location.hash.length > 1) {
+      var hashEl = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (hashEl) window.addEventListener("load", function () { setTimeout(function () { jumpTo(hashEl, true); }, 150); });
+    }
     var tocTick = 0;
     window.addEventListener("scroll", function () {
       if (tocTick) return;
-      tocTick = requestAnimationFrame(function () { tocTick = 0; pickCurrent(); });
+      tocTick = requestAnimationFrame(function () { tocTick = 0; measure(); pickCurrent(); });
     }, { passive: true });
+    window.addEventListener("resize", function () { measure(); pickCurrent(); });
+    if (tocList) tocList.addEventListener("scroll", function () { toc.toggleAttribute("data-more", tocList.scrollWidth - tocList.clientWidth - tocList.scrollLeft > 4); }, { passive: true });
+    if (header) header.addEventListener("transitionend", function () { measure(); pickCurrent(); });
+    measure();
     pickCurrent();
   }
 

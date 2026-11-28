@@ -357,16 +357,29 @@ body.solid-header .site-header { background: rgba(11, 31, 77, 0.97); box-shadow:
 }
 }
 @media (max-width: 760px) { .toc { padding: 0.9rem 1rem 1rem; } .article .toc li { padding-block: 0.45rem; } }
-/* Institution pages: "On this page" contents (same .toc component as the blog posts, laid out as a band under the hero) */
-.section--toc { padding-block: 1.8rem; background: var(--cloud); border-bottom: 1px solid rgba(11,31,77,0.08); }
-.toc--page { margin: 0 auto; max-width: 960px; }
-.toc--page .toc__title { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--graphite); margin: 0 0 0.6rem; }
-.toc--page ol { margin: 0; padding-left: 1.3rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 2rem; }
-.toc--page li { color: var(--gold); font-size: 0.92rem; line-height: 1.4; padding: 0.3rem 0 0.3rem 0.2rem; }
-.toc--page li a { text-decoration: none; }
-.toc--page li a:hover { text-decoration: underline; }
-.toc--page li a[aria-current="true"] { color: var(--navy); font-weight: 700; }
-@media (max-width: 760px) { .toc--page ol { grid-template-columns: 1fr; } .toc--page li { padding-block: 0.45rem; } }
+/* Institution pages: sticky "On this page" bar (same .toc component as the blog posts, as a chip row that
+   stays under the fixed header while you scroll; the chips scroll sideways when they do not fit, e.g. on phones).
+   --hdr-h / --toc-h are measured by js/main.js; the numbers here are the fallback. */
+:root { --hdr-h: 84px; --toc-h: 52px; }
+.section--toc { position: sticky; top: var(--hdr-h); z-index: 900; padding-block: 0; background: var(--cloud); border-bottom: 1px solid rgba(11,31,77,0.1); box-shadow: 0 6px 16px -10px rgba(11,31,77,0.35); }
+.toc--page { display: flex; align-items: center; gap: 0.9rem; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; max-width: none; }
+.toc--page .toc__title { flex: none; margin: 0; font-family: var(--font-body); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--graphite); white-space: nowrap; }
+.toc--page ol { display: flex; flex-wrap: nowrap; gap: 0.4rem; min-width: 0; flex: 1 1 auto; margin: 0; padding: 0.55rem 0; list-style: none; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.toc--page ol::-webkit-scrollbar { display: none; }
+.toc--page[data-more] ol { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.toc--page li { flex: none; padding: 0; font-size: 0.84rem; line-height: 1.2; }
+.toc--page li a { display: block; padding: 0.42rem 0.85rem; border: 1px solid rgba(11,31,77,0.16); border-radius: 999px; background: var(--white); color: var(--navy); font-weight: 600; white-space: nowrap; text-decoration: none; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.toc--page li a:hover { background: var(--navy); color: var(--white); border-color: var(--navy); text-decoration: none; }
+.toc--page li a[aria-current="true"] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.toc--page li a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* anchors on pages with the sticky bar clear the fixed header and the bar */
+body:has(.section--toc) [id] { scroll-margin-top: calc(var(--hdr-h) + var(--toc-h) + 14px); }
+@media (max-width: 760px) {
+  .toc--page .toc__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .toc--page ol { padding-block: 0.45rem; }
+  .toc--page li { font-size: 0.8rem; }
+  .toc--page li a { padding: 0.4rem 0.75rem; }
+}
 .cost-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.4rem; font-size: 0.92rem; }
 .cost-table th, .cost-table td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid rgba(11,31,77,0.1); }
 .cost-table th { color: var(--navy); background: var(--cloud); }
@@ -951,6 +964,7 @@ a.textlink { color: var(--navy); font-weight: 700; text-decoration: underline; }
 .photo-pair .photo-tile img { aspect-ratio: 3 / 2; }
 .photo-note { font-size: 0.82rem; color: var(--graphite); margin-top: 0.8rem; }
 @media (max-width: 900px) { .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 561px) { .photo-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .photo-grid, .photo-pair { grid-template-columns: 1fr; } .photo-wide img { aspect-ratio: 4 / 3; } }
 
 /* Institution pages: click-to-open Zoho form panels */
