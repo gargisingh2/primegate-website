@@ -146,7 +146,8 @@ const levelsOf = (id) => {
 };
 const rows = institutions.map((i) => {
   const n = counts[i.id] || 0;
-  const name = i.url ? `<a href="${i.url}">${esc(i.name)}</a>` : esc(i.name);
+  const logo = i.logo ? `<span class="tlogo"><img src="${i.logo.src}" alt="${esc(i.logo.alt)}" width="${i.logo.w}" height="${i.logo.h}" loading="lazy" decoding="async" /></span>` : "";
+  const name = logo + (i.url ? `<a href="${i.url}">${esc(i.name)}</a>` : esc(i.name));
   const lv = n ? levelsOf(i.id).join(", ") : esc(i.levels);
   const cov = n ? `<a href="/programmes?institution=${i.id}">${n} programmes listed &rarr;</a>` : "Programme list on request";
   return `        <tr><th scope="row" data-label="Institution">${name}</th><td data-label="Destination">${esc(i.location)}</td><td data-label="Relationship">${esc(relOf(i))}</td><td data-label="Levels">${lv}</td><td data-label="Programmes">${cov}</td></tr>`;
