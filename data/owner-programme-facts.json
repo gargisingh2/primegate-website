@@ -725,8 +725,8 @@
     }
   },
   "western-macedonia": {
-    "fee_label": "Total tuition, 4 years",
-    "fee_note": "Primegate Consultancy shares the full payment plan with your offer.",
+    "fee_label": "Total tuition, full 4-year degree (2027-28)",
+    "fee_note": "2027-28 fee. Primegate Consultancy shares the full payment plan with your offer.",
     "programmes": {
       "B.Sc. Economics and Sustainable Development": {
         "fee": 20000,
