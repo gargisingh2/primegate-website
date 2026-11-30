@@ -1045,9 +1045,6 @@ a.textlink { color: var(--navy); font-weight: 700; text-decoration: underline; }
 .hero .btn--ghost-light:hover { background: var(--white); color: var(--navy); }
 
 /* Homepage: destinations strip and spotlight card */
-.dest-strip { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; margin: 0; padding: 0; list-style: none; }
-.dest-strip a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.4rem 1.1rem; border: 1px solid var(--navy); border-radius: 999px; font-weight: 600; font-size: 0.9rem; color: var(--navy); transition: 0.3s var(--ease); }
-.dest-strip a:hover { background: var(--navy); color: var(--white); }
 .partner-lead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.6rem; align-items: stretch; }
 @media (max-width: 900px) { .partner-lead { grid-template-columns: 1fr; } }
 .spot { display: flex; flex-direction: column; gap: 0.9rem; background: var(--navy); color: var(--ivory); border: 2px solid var(--gold); border-radius: var(--radius); padding: 1.6rem; box-shadow: var(--shadow-soft); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
@@ -1108,3 +1105,83 @@ a.textlink { color: var(--navy); font-weight: 700; text-decoration: underline; }
 .ptile--all .ptile__name { color: var(--gold); }
 .ptile--all .ptile__loc { color: rgba(247, 243, 237, 0.85); }
 .ptile--all:hover { border-color: var(--gold); }
+
+/* =========================================================
+   Cookie consent banner + settings panel, institution carousel, public-university card
+   ========================================================= */
+body { padding-bottom: var(--pgc-banner-h, 0px); }
+.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; background: var(--navy); color: var(--white); border-top: 3px solid var(--gold); padding: 1rem var(--gutter) calc(1rem + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1.6rem; align-items: center; }
+.consent[hidden], .consent-panel[hidden] { display: none; }
+.consent__title { grid-column: 1; font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; margin: 0; color: var(--white); padding-right: 2.4rem; }
+.consent__text { grid-column: 1; font-size: 0.86rem; line-height: 1.5; margin: 0; color: rgba(247, 243, 237, 0.94); }
+.consent__text a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+.consent__btns { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 0.6rem; align-items: center; }
+.consent__btn { min-height: 44px; min-width: 96px; padding: 0.6rem 1.1rem; font-family: var(--font-body); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.04em; border-radius: var(--radius); border: 2px solid var(--white); background: transparent; color: var(--white); cursor: pointer; }
+.consent__btn:hover { background: var(--white); color: var(--navy); }
+.consent__btn--yes { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+.consent__btn--yes:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
+.consent__btn--link { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; min-width: 0; }
+.consent__x { position: absolute; top: 0.4rem; right: 0.5rem; width: 44px; height: 44px; border: 0; background: transparent; color: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+@media (max-width: 760px) {
+  .consent { grid-template-columns: 1fr; padding-block: 0.8rem calc(0.8rem + env(safe-area-inset-bottom)); gap: 0.25rem; }
+  .consent__title { font-size: 0.98rem; }
+  .consent__text { font-size: 0.78rem; line-height: 1.4; }
+  .consent__btns { grid-column: 1; grid-row: auto; margin-top: 0.3rem; }
+  .consent__btn { flex: 1 1 0; min-width: 0; padding-inline: 0.4rem; }
+  .consent__btn--link { flex: 0 0 auto; padding-inline: 0.6rem; }
+}
+.consent-panel { position: fixed; inset: 0; z-index: 1200; background: rgba(11, 31, 77, 0.6); display: grid; place-items: center; padding: 1rem; }
+.consent-panel__box { position: relative; background: var(--white); color: var(--charcoal); border-radius: var(--radius); border-top: 4px solid var(--gold); width: min(560px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto; padding: 1.6rem 1.6rem 1.4rem; box-shadow: var(--shadow-soft); }
+.consent-panel__box .consent__x { color: var(--navy); }
+.consent-panel__title { font-size: 1.5rem; color: var(--navy); margin: 0 0 1rem; padding-right: 2.4rem; }
+.consent-panel__row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--silver); }
+.consent-panel__name { font-weight: 700; color: var(--navy); margin: 0 0 0.2rem; }
+.consent-panel__name label { cursor: pointer; }
+.consent-panel__desc { font-size: 0.86rem; color: var(--graphite); margin: 0; }
+.consent-panel__state { font-size: 0.8rem; font-weight: 700; color: var(--graphite); white-space: nowrap; }
+.consent-panel__switch { width: 26px; height: 26px; accent-color: var(--navy); flex: none; margin-top: 0.2rem; }
+.consent-panel__btns { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.consent-panel__btns .consent__btn { border-color: var(--navy); color: var(--navy); flex: 1 1 auto; }
+.consent-panel__btns .consent__btn:hover { background: var(--navy); color: var(--white); }
+.consent-panel__btns .consent__btn--yes { background: var(--gold); border-color: var(--gold); }
+.consent-panel__more { font-size: 0.85rem; margin: 1rem 0 0; }
+.consent-panel__more a { color: var(--navy); text-decoration: underline; }
+
+/* Floating button and sticky bars sit above the consent banner and step aside from forms */
+.wa-float { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--pgc-banner-h, 0px)); }
+.wa-float--lift { bottom: calc(4.6rem + env(safe-area-inset-bottom) + var(--pgc-banner-h, 0px)); }
+.wa-float--away { opacity: 0 !important; pointer-events: none !important; transform: translateY(12px) !important; }
+.stickybar { bottom: var(--pgc-banner-h, 0px); }
+
+/* Represented institutions: pinned public-university card + rotating logo carousel */
+.partner-lead { align-items: start; }
+.rotor { position: relative; min-width: 0; }
+.rotor__track { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; padding-block: 0.3rem; }
+.rotor__copy, .rotor__ctl { display: none; }
+.rotor--live .rotor__track { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: minmax(190px, 220px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.rotor--live .rotor__track::-webkit-scrollbar { display: none; }
+.rotor--live .rotor__copy { display: flex; }
+.rotor--live .rotor__ctl { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.8rem; font-size: 0.85rem; color: var(--graphite); }
+.rotor__btn { min-height: 44px; padding: 0.5rem 1rem; border: 1px solid var(--navy); border-radius: 999px; background: transparent; color: var(--navy); font-family: var(--font-body); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+.rotor__btn:hover { background: var(--navy); color: var(--white); }
+.rotor .ptile { min-height: 140px; }
+.rotor__all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.8rem; font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.rotor--live .rotor__all { margin-top: 0; }
+
+/* University of Western Macedonia: public-university card in the directory */
+.icard--public { background: var(--navy); border: 2px solid var(--gold); color: var(--ivory); box-shadow: var(--shadow-soft); }
+.icard--public h3 { color: var(--white); }
+.icard--public .loc, .icard--public p { color: rgba(247, 243, 237, 0.9); }
+.icard--public .cov { color: var(--white); }
+.icard--public .icard__actions a { color: var(--gold); }
+.icard--public .icard__plate { background: var(--white); }
+.icard--public .rel { background: transparent; color: var(--gold); border: 1px solid rgba(212, 175, 55, 0.6); }
+.pub-badge { display: inline-block; align-self: flex-start; background: var(--gold); color: var(--navy); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.45rem 0.8rem; border-radius: 2px; }
+.icard--public .pub-proof { color: var(--gold); font-weight: 600; }
+
+/* Institutions / agent tables: small logo before the name */
+.tlogo { display: block; height: 28px; margin-bottom: 0.4rem; }
+.tlogo img { height: 100%; width: auto; max-width: 120px; object-fit: contain; object-position: left center; }
+.form-notice { font-size: 0.85rem; color: var(--graphite); margin: 0.8rem 0 0; }
+.form-notice a { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
+.footer a[data-cookie-settings] { cursor: pointer; }

@@ -481,6 +481,57 @@
     pickCurrent();
   }
 
+  /* ---- Rotating institution logos ----
+     All logos are in the HTML as a static grid. With JavaScript (and no reduced-motion preference)
+     the grid becomes a slow auto-scrolling strip that pauses on hover, focus and touch, can be
+     swiped or scrolled by hand, and has a Pause button. The copies used for the seamless loop are
+     aria-hidden and not focusable. */
+  document.querySelectorAll("[data-rotor]").forEach(function (r) {
+    var track = r.querySelector("[data-rotor-track]");
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!track || (calm && calm.matches)) return;
+    var first = track.querySelector(".ptile:not(.rotor__copy)");
+    var copy = track.querySelector(".rotor__copy");
+    if (!first || !copy) return;
+    r.classList.add("rotor--live");
+    var btn = r.querySelector("[data-rotor-toggle]");
+    var userPaused = false, hover = false, focused = false, touching = false, visible = true, last = 0, acc = 0, touchTimer = 0;
+    var loopWidth = function () { return copy.offsetLeft - first.offsetLeft; };
+    var tick = function (ts) {
+      if (!last) last = ts;
+      var dt = Math.min(ts - last, 300); last = ts;
+      if (!(userPaused || hover || focused || touching || !visible || document.hidden)) {
+        acc += dt * 0.035;
+        var px = Math.floor(acc);
+        if (px) {
+          acc -= px;
+          track.scrollLeft += px;
+          var w = loopWidth();
+          if (w > 0 && track.scrollLeft >= w) track.scrollLeft -= w;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    r.addEventListener("mouseenter", function () { hover = true; });
+    r.addEventListener("mouseleave", function () { hover = false; });
+    r.addEventListener("focusin", function () { focused = true; });
+    r.addEventListener("focusout", function () { focused = false; });
+    var touchOn = function () { touching = true; clearTimeout(touchTimer); };
+    var touchOff = function () { clearTimeout(touchTimer); touchTimer = setTimeout(function () { touching = false; }, 4000); };
+    track.addEventListener("pointerdown", touchOn);
+    track.addEventListener("pointerup", touchOff);
+    track.addEventListener("pointercancel", touchOff);
+    track.addEventListener("touchstart", touchOn, { passive: true });
+    track.addEventListener("touchend", touchOff, { passive: true });
+    if (btn) btn.addEventListener("click", function () {
+      userPaused = !userPaused;
+      btn.setAttribute("aria-pressed", userPaused ? "true" : "false");
+      btn.textContent = userPaused ? "Resume rotation" : "Pause rotation";
+    });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(r);
+    requestAnimationFrame(tick);
+  });
+
   /* ---- Floating WhatsApp button ----
      Only on pages whose <body> carries data-wa="<pre-filled message>". It stays hidden
      until the visitor has scrolled past the first screen. No animation, no badge. */
@@ -496,6 +547,17 @@
     document.body.appendChild(wa);
     var lift = function () { wa.classList.toggle("wa-float--lift", !!document.querySelector(".stickybar.show")); };
     var waTick = 0;
+    var formsOnScreen = 0;
+    var forms = document.querySelectorAll(".zoho-form-embed, .formcard iframe, iframe[src*='zohopublic']");
+    if (forms.length && "IntersectionObserver" in window) {
+      var seen = new Set();
+      var fio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+        formsOnScreen = seen.size;
+        wa.classList.toggle("wa-float--away", formsOnScreen > 0);
+      });
+      forms.forEach(function (f) { fio.observe(f); });
+    }
     var waCheck = function () {
       waTick = 0;
       wa.classList.toggle("show", window.scrollY > Math.max(window.innerHeight * 0.9, 480));
