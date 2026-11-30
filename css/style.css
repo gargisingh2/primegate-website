@@ -1190,7 +1190,7 @@ body { padding-bottom: var(--pgc-banner-h, 0px); }
 
 /* Homepage: stats bar and institutions are two distinct bands (no stacked padding, no matching backgrounds) */
 .section--stats { padding-block: clamp(2rem, 4vw, 3rem) clamp(1.8rem, 3.5vw, 2.6rem); }
-.section--showcase { background: var(--cloud); border-top: 2px solid var(--gold); border-bottom: 1px solid rgba(11, 31, 77, 0.14); box-shadow: inset 0 14px 18px -16px rgba(11, 31, 77, 0.35); padding-block: clamp(2.6rem, 5vw, 4.2rem); }
+.section--showcase { background: var(--cloud); border-top: 2px solid var(--gold); border-bottom: 1px solid rgba(11, 31, 77, 0.14); padding-block: clamp(2.6rem, 5vw, 4.2rem); }
 .section--showcase .section-head { margin-bottom: 2rem; }
 .section--showcase .ptile { background: var(--white); border-color: rgba(11, 31, 77, 0.16); box-shadow: 0 4px 14px rgba(11, 31, 77, 0.07); }
 .rotor--live .rotor__track { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 56px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 56px), transparent 100%); padding-inline: 0.4rem; }
