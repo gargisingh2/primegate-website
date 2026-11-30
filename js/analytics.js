@@ -132,7 +132,7 @@
   var root = document.documentElement;
 
   function setOffset() {
-    var h = banner && !banner.hidden ? banner.offsetHeight : 0;
+    var h = banner && !banner.hidden && !banner.classList.contains("consent--away") ? banner.offsetHeight : 0;
     root.style.setProperty("--pgc-banner-h", h + "px");
   }
   function el(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
@@ -174,6 +174,17 @@
       }
     });
     window.addEventListener("resize", setOffset);
+    // The banner slides away while an enquiry form is on screen, so it can never cover a form's Submit button.
+    var forms = document.querySelectorAll(".zoho-form-embed, .formcard iframe, iframe[src*='zohopublic']");
+    if (forms.length && "IntersectionObserver" in window) {
+      var seen = new Set();
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+        banner.classList.toggle("consent--away", seen.size > 0);
+        setOffset();
+      });
+      forms.forEach(function (f) { io.observe(f); });
+    }
   }
 
   function showBanner() { banner.hidden = false; setOffset(); }

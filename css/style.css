@@ -1185,3 +1185,5 @@ body { padding-bottom: var(--pgc-banner-h, 0px); }
 .form-notice { font-size: 0.85rem; color: var(--graphite); margin: 0.8rem 0 0; }
 .form-notice a { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
 .footer a[data-cookie-settings] { cursor: pointer; }
+.consent { transition: transform 0.25s var(--ease), visibility 0.25s; }
+.consent--away { transform: translateY(110%); visibility: hidden; pointer-events: none; }
