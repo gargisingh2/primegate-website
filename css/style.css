@@ -1195,3 +1195,6 @@ body { padding-bottom: var(--pgc-banner-h, 0px); }
 .section--showcase .ptile { background: var(--white); border-color: rgba(11, 31, 77, 0.16); box-shadow: 0 4px 14px rgba(11, 31, 77, 0.07); }
 .rotor--live .rotor__track { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 56px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 56px), transparent 100%); padding-inline: 0.4rem; }
 .ptile__logo { min-height: 44px; }
+.rotor .ptile { min-height: 172px; justify-content: space-between; }
+.rotor .ptile__logo { height: 64px; margin-bottom: 0.7rem; min-height: 64px; }
+.rotor .ptile__logo img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
