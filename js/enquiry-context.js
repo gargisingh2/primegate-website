@@ -48,7 +48,7 @@
     // later would wipe anything the student has typed (review round 2, R2-03),
     // so the preferences checkbox only changes the copyable summary.
     var base0 = frame.getAttribute("src").split("?")[0];
-    frame.setAttribute("src", base0 + "?MultiLine=" + encodeURIComponent(text(false)));
+    frame.setAttribute("src", base0 + "?zf_rszfm=1&MultiLine=" + encodeURIComponent(text(false)));
     var update = function () {
       var withPrefs = !!(cb && cb.checked);
       pre.textContent = text(withPrefs);

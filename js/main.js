@@ -58,12 +58,16 @@
     revealEls.forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---- Count-up counters ---- */
+  /* ---- Count-up counters ----
+     The real values (30+, 6, 500+, 40+) are in the static HTML, so crawlers and
+     AI tools read them. The count-up is progressive enhancement: it only starts
+     after the visitor first scrolls, taps or presses a key, and never runs for
+     visitors who prefer reduced motion. */
   function animateCount(el) {
     var target = parseFloat(el.getAttribute("data-count"));
     var suffix = el.getAttribute("data-suffix") || "";
     var prefix = el.getAttribute("data-prefix") || "";
-    var dur = 1800, start = null;
+    var dur = 1400, start = null;
     function tick(ts) {
       if (!start) start = ts;
       var p = Math.min((ts - start) / dur, 1);
@@ -76,15 +80,24 @@
     requestAnimationFrame(tick);
   }
   var counters = document.querySelectorAll("[data-count]");
-  if ("IntersectionObserver" in window && counters.length) {
+  var calmMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if ("IntersectionObserver" in window && counters.length && !calmMotion) {
+    var userActed = false, waiting = [];
     var cio = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { animateCount(e.target); cio.unobserve(e.target); }
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        if (userActed) animateCount(e.target); else waiting.push(e.target);
       });
     }, { threshold: 0.5 });
     counters.forEach(function (c) { cio.observe(c); });
-  } else {
-    counters.forEach(function (c) { c.textContent = (c.getAttribute("data-prefix")||"") + c.getAttribute("data-count") + (c.getAttribute("data-suffix")||""); });
+    var acted = function () {
+      if (userActed) return;
+      userActed = true;
+      ["scroll", "touchstart", "pointerdown", "keydown", "wheel"].forEach(function (n) { window.removeEventListener(n, acted); });
+      waiting.splice(0).forEach(animateCount);
+    };
+    ["scroll", "touchstart", "pointerdown", "keydown", "wheel"].forEach(function (n) { window.addEventListener(n, acted, { passive: true }); });
   }
 
   /* ---- Accordions (pillars + FAQ) ---- */
@@ -113,17 +126,34 @@
     f.addEventListener("click", function () { f.classList.toggle("flipped"); });
   });
 
-  /* ---- Tabs ---- */
+  /* ---- Tabs (contact page and homepage enquiry form) ----
+     /contact?audience=student|university|agent opens the matching tab. */
   document.querySelectorAll("[data-tabs]").forEach(function (group) {
-    var btns = group.querySelectorAll(".tabs__btn");
+    var btns = Array.prototype.slice.call(group.querySelectorAll(".tabs__btn"));
     var panels = group.querySelectorAll(".tabs__panel");
-    btns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var id = btn.getAttribute("data-tab");
-        btns.forEach(function (b) { b.classList.toggle("active", b === btn); });
-        panels.forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-panel") === id); });
+    function select(btn, focus) {
+      var id = btn.getAttribute("data-tab");
+      btns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-panel") === id); });
+      if (focus) btn.focus();
+    }
+    btns.forEach(function (btn, i) {
+      btn.addEventListener("click", function () { select(btn); });
+      btn.addEventListener("keydown", function (e) {
+        var n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : -1;
+        if (n < 0) return;
+        e.preventDefault();
+        select(btns[(n + btns.length) % btns.length], true);
       });
     });
+    var want = (new URLSearchParams(window.location.search).get("audience") || "").toLowerCase();
+    var match = btns.filter(function (b) { return b.getAttribute("data-tab") === want; })[0];
+    if (match) select(match);
   });
 
   /* ---- Contact form submission feedback ---- */
@@ -449,6 +479,30 @@
     if (header) header.addEventListener("transitionend", function () { measure(); pickCurrent(); });
     measure();
     pickCurrent();
+  }
+
+  /* ---- Floating WhatsApp button ----
+     Only on pages whose <body> carries data-wa="<pre-filled message>". It stays hidden
+     until the visitor has scrolled past the first screen. No animation, no badge. */
+  var waMsg = document.body && document.body.getAttribute("data-wa");
+  if (waMsg) {
+    var wa = document.createElement("a");
+    wa.className = "wa-float";
+    wa.href = "https://wa.me/971553129798?text=" + encodeURIComponent(waMsg);
+    wa.target = "_blank";
+    wa.rel = "noopener";
+    wa.setAttribute("aria-label", "Message an advisor on WhatsApp");
+    wa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.22-1.37A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.3 14.96l-.3-.19-3.1.81.83-3.02-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 3.9c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.07 3.3 5.1 4.5 2.52 1 3.03.8 3.58.75.55-.05 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.67-2.08-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5h-.57Z"/></svg><span>Message an advisor</span>';
+    document.body.appendChild(wa);
+    var lift = function () { wa.classList.toggle("wa-float--lift", !!document.querySelector(".stickybar.show")); };
+    var waTick = 0;
+    var waCheck = function () {
+      waTick = 0;
+      wa.classList.toggle("show", window.scrollY > Math.max(window.innerHeight * 0.9, 480));
+      lift();
+    };
+    window.addEventListener("scroll", function () { if (!waTick) waTick = requestAnimationFrame(waCheck); }, { passive: true });
+    waCheck();
   }
 
   /* ---- Footer year ---- */

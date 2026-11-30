@@ -3,9 +3,9 @@
    Deterministic filtering of data/programmes.json. No dependencies.
    - URL holds only public catalogue filters (level, subject, q, dest,
      inst, mode, sort, page) so results can be shared.
-   - Qualification, residence and budget are voluntary advisor context:
-     kept in this tab's sessionStorage only, never in the URL, and they
-     never exclude programmes.
+   - Four filters up front (search, study level, subject, country of study).
+     Qualification, residence and budget are asked in the student enquiry
+     form, not here.
    ========================================================= */
 (function () {
   "use strict";
@@ -52,11 +52,10 @@
   var data = null, instById = {};
   var $ = function (sel) { return root.querySelector(sel); };
   var els = {
-    qual: $("#f-qual"), res: $("#f-res"), level: $("#f-level"), subject: $("#f-subject"),
-    cur: $("#f-cur"), budget: $("#f-budget"), unsure: $("#f-unsure"),
+    level: $("#f-level"), subject: $("#f-subject"),
     q: $("#f-q"), inst: $("#f-inst"), dest: $("#f-dest"), modes: $("#f-mode"), incl: $("#f-incl"),
     sort: $("#f-sort"), results: $("#results"), count: $("#results-count"), chips: $("#chips"),
-    pager: $("#pager"), coverage: $("#coverage"), note: $("#budget-note"), clearPrefs: $("#clear-prefs")
+    pager: $("#pager"), coverage: $("#coverage")
   };
 
   var state = { prog: "", level: "", subject: "", q: "", dest: [], inst: "", mode: [], incl: false, sort: "az", page: 1 };
@@ -204,19 +203,20 @@
     els.inst.innerHTML = '<option value="">All institutions</option>' + data.institutions.filter(function (i) { return i.count; }).map(function (i) {
       return '<option value="' + i.id + '">' + esc(i.name) + "</option>";
     }).join("");
+  }
+  function buildDestOptions() {
+    var counts = countBy("c", "dest");
     var countries = [];
     data.institutions.forEach(function (i) { if (i.count && countries.indexOf(i.country) === -1) countries.push(i.country); });
-    els.dest.innerHTML = countries.map(function (c) {
-      return '<label class="fld__check"><input type="checkbox" value="' + esc(c) + '" /> ' + esc(c) + "</label>";
+    var cur = state.dest.length === 1 ? state.dest[0] : "";
+    els.dest.innerHTML = '<option value="">Any country</option>' + countries.map(function (c) {
+      return '<option value="' + esc(c) + '"' + (cur === c ? " selected" : "") + ">" + esc(c) + " (" + (counts[c] || 0) + ")</option>";
     }).join("");
   }
   function syncControls() {
-    els.qual.value = prefs.qual; els.res.value = prefs.res; els.cur.value = prefs.cur;
-    els.budget.value = prefs.budget; els.unsure.checked = !!prefs.unsure; els.budget.disabled = !!prefs.unsure;
     els.q.value = state.q; els.inst.value = state.inst; els.sort.value = state.sort; els.incl.checked = state.incl;
-    els.dest.querySelectorAll("input").forEach(function (cb) { cb.checked = state.dest.indexOf(cb.value) !== -1; });
+    buildDestOptions();
     els.modes.querySelectorAll("input").forEach(function (cb) { cb.checked = state.mode.indexOf(cb.value) !== -1; });
-    els.note.hidden = !(prefs.budget || prefs.unsure);
   }
 
   /* ---------- rendering ---------- */
@@ -266,7 +266,7 @@
       "</div>" +
       note + unconf +
       '<div class="prow__actions"><button type="button" class="linkbtn" aria-expanded="' + open + '" aria-controls="' + detailId + '" data-detail>' + (open ? "Hide details" : "View details") + "</button>" +
-      '<a class="btn btn--navy btn--sm" href="/contact?programme=' + encodeURIComponent(p.id) + '#contact-forms">Ask about this programme</a></div>' +
+      '<a class="btn btn--navy btn--sm" href="/contact?audience=student&programme=' + encodeURIComponent(p.id) + '#contact-forms">Book a free consultation</a></div>' +
       '<div class="prow__detail" id="' + detailId + '"' + (open ? "" : " hidden") + ">" + detailHtml(p, inst) + "</div>" +
       "</article>";
   }
@@ -317,21 +317,21 @@
     var toks = tokens(state.q);
     var hits = [];
     var test = function (name) { var n = norm(name); return toks.every(function (t) { return t.length >= 3 ? prefixMatch(n, t) : wordMatch(n, t); }); };
-    data.institutions.forEach(function (i) { if (!i.count && test(i.name)) hits.push({ key: i.id, name: i.name, how: "Admissions Partner · " + i.location }); });
+    data.institutions.forEach(function (i) { if (!i.count && test(i.name)) hits.push({ key: i.id, name: i.name, url: i.url, how: "Admissions Partner · " + i.location }); });
     if (!hits.length) return "";
     return hits.slice(0, 3).map(function (h) {
       return '<div class="results-more"><strong>' + esc(h.name) + "</strong> (" + esc(h.how) + "): no programmes are listed here yet. " +
-        '<a class="btn btn--navy btn--sm" style="margin-top:0.5rem;" href="/contact?institution=' + encodeURIComponent(h.key) + '#contact-forms">Ask about ' + esc(h.name) + '</a></div>';
+        (h.url ? '<a class="textlink" href="' + esc(h.url) + '">View ' + esc(h.name) + '</a> &middot; ' : '') + '<a class="btn btn--navy btn--sm" style="margin-top:0.5rem;" href="/contact?audience=student&institution=' + encodeURIComponent(h.key) + '#contact-forms">Book a free consultation</a></div>';
     }).join("");
   }
   function emptyHtml(unconfirmed) {
     var actions = [];
-    if (state.mode.length && unconfirmed && !state.incl) actions.push('<button type="button" class="btn btn--ghost-navy btn--sm" data-incl>Include ' + unconfirmed + " options with study mode to confirm</button>");
+    if (state.mode.length && unconfirmed && !state.incl) actions.push('<button type="button" class="btn btn--ghost-navy btn--sm" data-incl>Show ' + unconfirmed + " programmes we\'re still confirming</button>");
     if (state.dest.length) actions.push('<button type="button" class="btn btn--ghost-navy btn--sm" data-remove="dest-all">Any destination</button>');
     if (state.subject) actions.push('<button type="button" class="btn btn--ghost-navy btn--sm" data-remove="subject">Any subject</button>');
     if (state.level) actions.push('<button type="button" class="btn btn--ghost-navy btn--sm" data-remove="level">Any level</button>');
     if (state.q) actions.push('<button type="button" class="btn btn--ghost-navy btn--sm" data-remove="q">Clear search</button>');
-    return '<div class="results-empty" role="status"><h3>No listed programmes match all of these choices.</h3><p>Your filters: ' + describe() + '. Try one of these, or ask an advisor: many institutions we work with have programmes that are not listed here yet.</p><div class="btn-row">' + actions.join("") + '<a class="btn btn--navy btn--sm" href="/contact#contact-forms">Ask an advisor</a></div></div>';
+    return '<div class="results-empty" role="status"><h3>No listed programmes match all of these choices.</h3><p>Don\'t see your exact programme? Book a free consultation and our advisors will shortlist options for you.</p><p>Your filters: ' + describe() + '.</p><div class="btn-row"><a class="btn btn--navy btn--sm" href="/contact?audience=student#contact-forms">Book a free consultation</a>' + actions.join("") + '</div></div>';
   }
   function describe() {
     var d = [];
@@ -346,6 +346,7 @@
   function render(keepFocus) {
     buildLevelOptions();
     buildSubjectOptions();
+    buildDestOptions();
     var res = apply();
     var list = sortList(res.list);
     var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -363,7 +364,7 @@
           (inFilters ? "" : " · shown separately: it is outside your current filters") +
           ' <button type="button" class="linkbtn" data-remove="prog">Close</button></p>' + rowHtml(selected, { selected: true }) + "</div>";
       } else {
-        sel = '<div class="results-more" id="selected-programme">That programme link is not in our current list. Search below or <a class="textlink" href="/contact#contact-forms">ask an advisor</a>. <button type="button" class="linkbtn" data-remove="prog">Dismiss</button></div>';
+        sel = '<div class="results-more" id="selected-programme">That programme link is not in our current list. Search below or <a class="textlink" href="/contact#contact-forms">book a free consultation</a>. <button type="button" class="linkbtn" data-remove="prog">Dismiss</button></div>';
       }
     }
     pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -381,7 +382,7 @@
       html = sel + (known ? '<div class="results-empty" role="status"><h3>No programmes are listed here yet for “' + esc(state.q) + '”.</h3><p>We work with this institution, so an advisor can tell you which programmes are available.</p></div>' + known : emptyHtml(res.unconfirmed));
     }
     else if (state.mode.length && res.unconfirmed && !state.incl && state.page === pages) {
-      html += '<div class="results-more">' + res.unconfirmed + ' more programmes match your other choices, but their study mode is still to be confirmed. <button type="button" class="linkbtn" data-incl>Include options needing confirmation</button></div>';
+      html += '<div class="results-more">' + res.unconfirmed + ' more programmes match your other choices, but their study mode is still to be confirmed. <button type="button" class="linkbtn" data-incl>Show programmes we\'re still confirming</button></div>';
     }
     els.results.innerHTML = html;
     renderPager(pages);
@@ -404,21 +405,9 @@
   var qTimer;
   els.q.addEventListener("input", function () { clearTimeout(qTimer); qTimer = setTimeout(function () { state.q = els.q.value.trim(); onFilter(); }, 200); });
   root.querySelector("[data-search-form]").addEventListener("submit", function (e) { e.preventDefault(); state.q = els.q.value.trim(); onFilter(); });
-  els.dest.addEventListener("change", function () { state.dest = [].map.call(els.dest.querySelectorAll("input:checked"), function (c) { return c.value; }); onFilter(); });
+  els.dest.addEventListener("change", function () { state.dest = els.dest.value ? [els.dest.value] : []; onFilter(); });
   els.modes.addEventListener("change", function () { state.mode = [].map.call(els.modes.querySelectorAll("input:checked"), function (c) { return c.value; }); onFilter(); });
   els.incl.addEventListener("change", function () { state.incl = els.incl.checked; onFilter(); });
-
-  // Voluntary preferences: guidance only.
-  els.qual.addEventListener("change", function () { prefs.qual = els.qual.value; savePrefs(); render(); });
-  els.res.addEventListener("change", function () { prefs.res = els.res.value.trim(); savePrefs(); });
-  els.cur.addEventListener("change", function () { prefs.cur = els.cur.value; savePrefs(); });
-  els.budget.addEventListener("input", function () { prefs.budget = els.budget.value.replace(/[^\d]/g, ""); savePrefs(); els.note.hidden = !(prefs.budget || prefs.unsure); });
-  els.unsure.addEventListener("change", function () { prefs.unsure = els.unsure.checked; els.budget.disabled = prefs.unsure; if (prefs.unsure) { prefs.budget = ""; els.budget.value = ""; } savePrefs(); els.note.hidden = !(prefs.budget || prefs.unsure); });
-  els.clearPrefs.addEventListener("click", function () {
-    prefs = { qual: "", res: "", cur: "EUR", budget: "", unsure: false };
-    if (store) try { store.removeItem(PREF_KEY); } catch (e) {}
-    syncControls(); render();
-  });
 
   root.addEventListener("click", function (e) {
     var t = e.target.closest("button");
@@ -453,15 +442,6 @@
     els.count.focus({ preventScroll: true });
   });
 
-  // Mobile: level, country and budget sit behind "Personalise your search".
-  var tog = root.querySelector("[data-personalise]"), finderBox = root.querySelector(".finder");
-  tog.addEventListener("click", function (e) {
-    e.stopPropagation();
-    var open = finderBox.classList.toggle("is-personal");
-    tog.setAttribute("aria-expanded", open ? "true" : "false");
-    tog.textContent = (open ? "− Hide personalisation" : "+ Personalise your search (study level, country, budget)");
-  });
-  function autoOpen() { if (prefs.qual || prefs.res || prefs.budget || prefs.unsure || state.level) { finderBox.classList.add("is-personal"); tog.setAttribute("aria-expanded", "true"); tog.textContent = "− Hide personalisation"; } }
   // Keep the scroll position for Back from /contact or an official page.
   window.addEventListener("pagehide", function () { if (store) try { store.setItem(SCROLL_KEY, location.search + "|" + window.scrollY); } catch (e) {} });
 
@@ -478,7 +458,7 @@
       data = d;
       d.institutions.forEach(function (i) { instById[i.id] = i; });
       readUrl(); readPrefs();
-      buildStaticControls(); syncControls(); autoOpen(); render();
+      buildStaticControls(); syncControls(); render();
       if (store) {
         var saved = (store.getItem(SCROLL_KEY) || "").split("|");
         if (saved[0] === location.search && saved[1]) window.scrollTo(0, parseInt(saved[1], 10) || 0);
