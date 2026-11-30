@@ -31,9 +31,9 @@ const errors = [];
 const base = read("programmes.html");
 const headTpl = base.slice(0, base.indexOf("<body"));
 const header = base.slice(base.indexOf("<header"), base.indexOf("</header>") + 9)
-  .replace(' class="active" aria-current="page">Find Your Programme', ">Find Your Programme");
+  .replace(' class="active" aria-current="page">Programmes', ">Programmes");
 const footer = base.slice(base.indexOf("<footer"), base.indexOf("</footer>") + 9);
-const mainJs = (base.match(/<script src="js\/main\.js\?v=[^"]+"><\/script>/) || [""])[0];
+const mainJs = (base.match(/<script src="js\/main\.js\?v=[^"]+"><\/script>\s*<script src="js\/analytics\.js[^"]*" defer><\/script>/) || [""])[0];
 
 function page({ slug, title, description, crumbs, body, ld }) {
   const url = `${SITE}/${slug}`;
@@ -55,9 +55,9 @@ const facts = (rows) => `<dl class="pfacts">\n${rows.filter(([, v]) => v).map(([
 const list = (items, cls = "ticks") => `<ul class="${cls}">\n${items.map((x) => `        <li>${esc(x)}</li>`).join("\n")}\n      </ul>`;
 const cta = (id, label) => `<section class="section section--navy center prog-cta">
   <div class="wrap measure center">
-    <h2>Talk to a Primegate Consultancy advisor</h2>
+    <h2>Book a free consultation with Primegate Consultancy</h2>
     <p>Your advisor confirms entry, fees and the next intake for your situation, and supports you from application to arrival.</p>
-    <div class="btn-row" style="justify-content:center;margin-top:1.4rem;"><a href="/contact?${id}#contact-forms" class="btn btn--gold">${esc(label)}</a><a href="/programmes" class="btn btn--ghost">Find Your Programme</a></div>
+    <div class="btn-row" style="justify-content:center;margin-top:1.4rem;"><a href="/contact?audience=student&amp;${id}#contact-forms" class="btn btn--gold">${esc(label)}</a><a href="/programmes" class="btn btn--ghost">Find your programme</a></div>
   </div>
 </section>`;
 const written = [];
@@ -80,7 +80,7 @@ ideaPages.forEach(({ c, p }, idx) => {
     <p class="prog-kicker">IDEA College, Malta · ${esc(award)}</p>
     <h1>${esc(p.t)}</h1>
     <p>${esc(c.overview.split(/(?<=\.)\s/)[0])}</p>
-    <div class="btn-row"><a href="/contact?programme=${p.id}#contact-forms" class="btn btn--gold">Ask about this programme</a><a href="/programmes?programme=${p.id}" class="btn btn--ghost">Compare in Find Your Programme</a></div>
+    <div class="btn-row"><a href="/contact?audience=student&amp;programme=${p.id}#contact-forms" class="btn btn--gold">Book a free consultation</a><a href="/programmes?programme=${p.id}" class="btn btn--ghost">Find your programme</a></div>
   </div>
 </section>
 
@@ -121,7 +121,7 @@ ideaPages.forEach(({ c, p }, idx) => {
   </div>
 </section>
 
-${cta("programme=" + p.id, "Ask about this programme")}`;
+${cta("programme=" + p.id, "Book a free consultation")}`;
   const ld = {
     "@context": "https://schema.org", "@type": "Course", name: p.t, url: `${SITE}/${c.slug}`, description: c.overview,
     provider: { "@type": "CollegeOrUniversity", name: "IDEA College, Malta", url: `${SITE}/idea-college-malta` },
@@ -133,7 +133,7 @@ ${cta("programme=" + p.id, "Ask about this programme")}`;
   };
   fs.writeFileSync(path.join(ROOT, c.slug + ".html"), page({
     slug: c.slug, title: c.seo_title || `${p.t} - IDEA College Malta`, description: desc,
-    crumbs: [["Home", "/"], ["Find Your Programme", "/programmes"], ["IDEA College, Malta", "/idea-college-malta"], [p.t, "/" + c.slug]],
+    crumbs: [["Home", "/"], ["Programmes", "/programmes"], ["IDEA College, Malta", "/idea-college-malta"], [p.t, "/" + c.slug]],
     body, ld,
   }));
   written.push(c.slug);
@@ -156,7 +156,7 @@ content.doria.forEach((c) => {
     <p class="prog-kicker">Fondazione Doria · ${esc(fdNames[c.stream])} · 2026-27</p>
     <h1>${esc(c.title)}</h1>
     <p>${esc(c.overview.split(/(?<=\.)\s/)[0])}</p>
-    <div class="btn-row"><a href="/contact?institution=fondazione-doria#contact-forms" class="btn btn--gold">Ask about these courses</a><a href="/programmes?institution=fondazione-doria" class="btn btn--ghost">Search in Find Your Programme</a></div>
+    <div class="btn-row"><a href="/contact?audience=student&amp;institution=fondazione-doria#contact-forms" class="btn btn--gold">Book a free consultation</a><a href="/programmes?institution=fondazione-doria" class="btn btn--ghost">Find your programme</a></div>
   </div>
 </section>
 
@@ -200,7 +200,7 @@ ${rows.map((r) => `          <tr><th scope="row" data-label="Programme"><a href=
   </div>
 </section>
 
-${cta("institution=fondazione-doria", "Ask about these courses")}`;
+${cta("institution=fondazione-doria", "Book a free consultation")}`;
   const provider = { "@type": "EducationalOrganization", name: "Fondazione Doria - Training and Education Institute", url: `${SITE}/fondazione-doria` };
   const ld = {
     "@context": "https://schema.org", "@type": "ItemList", name: c.title, url: `${SITE}/${c.slug}`, numberOfItems: rows.length,
@@ -216,7 +216,7 @@ ${cta("institution=fondazione-doria", "Ask about these courses")}`;
   };
   fs.writeFileSync(path.join(ROOT, c.slug + ".html"), page({
     slug: c.slug, title: c.seo_title || c.title, description: desc,
-    crumbs: [["Home", "/"], ["Find Your Programme", "/programmes"], ["Fondazione Doria", "/fondazione-doria"], [c.title, "/" + c.slug]],
+    crumbs: [["Home", "/"], ["Programmes", "/programmes"], ["Fondazione Doria", "/fondazione-doria"], [c.title, "/" + c.slug]],
     body, ld,
   }));
   written.push(c.slug);

@@ -12,18 +12,18 @@ website/
 ├── university-partnership.html      University recruitment partnerships
 ├── study-abroad.html          Outbound students (Middle East → world)
 ├── study-in-middle-east.html  Inbound students (world → Gulf)
-├── management-consulting.html Business setup & consulting (4th audience)
 ├── agent-partnership.html       Education agents / sub-agents (+ application form)
 ├── about.html                 Founder story & philosophy
 ├── contact.html               3 tabbed contact forms
 ├── 404.html                   Branded "page not found"
-├── .htaccess                  Apache speed + caching + redirects (HIDDEN FILE - see §3)
+├── .htaccess                  LEGACY (old SiteGround/Apache host). Netlify ignores it; caching, headers and redirects live in netlify.toml
 ├── robots.txt                 Lets Google + AI crawlers (GPTBot, ClaudeBot, etc.) in
 ├── sitemap.xml                Page list for search engines
 ├── llms.txt                   Plain-text site summary for AI assistants (LLM/AIO citation)
 ├── site.webmanifest           App icon / theme metadata
 ├── css/style.css              The whole design system (colours, type, components)
 ├── js/main.js                 All interactivity (no libraries)
+├── js/analytics.js            GA4 + Microsoft Clarity (IDs at the top; loads only on primegateconsultancy.com), CTA / WhatsApp / form events
 ├── images/                    Logos + photography
 │   ├── logo-horizontal.png    Header + footer lockup
 │   ├── logo-full.png          Alternate full logo (used as the OG share image)
@@ -57,6 +57,19 @@ The site is connected to the `gargisingh2/primegate-website` GitHub repository a
 |--------|-----|---------|
 | `staging` | `https://staging--primegateconsultancy.netlify.app` | **Internal review** - see changes before they go public. Search engines are told **not** to index this URL (`X-Robots-Tag: noindex`, set in `netlify.toml`), so it never competes with the live site. |
 | `main` | `https://primegateconsultancy.com` | **Live / public** site. |
+
+### Where everything is hosted (since Nov 2026)
+
+| What | Where |
+|------|-------|
+| Domain registration (renewals) | **GoDaddy** - primegateconsultancy.com, paid to Feb 2028 |
+| DNS (where the domain points) | **Netlify DNS** - nameservers `dns1`-`dns4.p08.nsone.net`, edited in Netlify -> Domains -> primegateconsultancy.com |
+| Website | **Netlify**, built from this GitHub repo |
+| Email (info@) | **Microsoft 365**, bought through GoDaddy (MX, SPF and autodiscover records are in Netlify DNS) |
+| Contact / enquiry forms | **Zoho Forms** embedded in the pages |
+| Zoho CRM sending as the domain | SPF include `one.zoho.com` + DKIM `169950440._domainkey` in Netlify DNS |
+
+SiteGround (the old WordPress host) is **no longer used** for anything. The full migration log is in `../DNS-Migration/`.
 
 Every push to either branch triggers an automatic Netlify build (~30 seconds for this static site).
 
@@ -107,18 +120,9 @@ To keep the site looking complete with **zero broken images**, the hero banners 
 
 ---
 
-## 5. Contact form email delivery
+## 5. Contact form delivery
 
-The three forms in `contact.html` use Netlify Forms. Netlify stores every submission and sends notifications to `info@primegateconsultancy.com`. The form names produce clear notification subjects:
-
-- `Primegate Contact - University Partnership Enquiry`
-- `Primegate Contact - Study Abroad Enquiry`
-- `Primegate Contact - Study in the Middle East Enquiry`
-- `University Partnership Enquiry`
-- `Study Abroad Enquiry`
-- `Study in the Middle East Enquiry`
-
-Email notifications are configured under **Netlify → Forms → Form notifications**. Submit one test from each contact tab after deployment so Netlify creates and verifies all three forms.
+The enquiry forms are **Zoho Forms** embedded as iframes (`forms.zohopublic.com`), for example on `contact.html`. Submissions are stored and routed in Zoho, not in Netlify, so form notifications and any CRM hand-off are configured in the Zoho account. After changing a form, submit one test from each page that embeds it.
 
 ---
 
@@ -127,12 +131,12 @@ Email notifications are configured under **Netlify → Forms → Form notificati
 You asked for a **free editing panel** so you don't have to touch code. Here is the straight truth so there are no surprises:
 
 ### The catch with the free CMS
-The free editor included here (**Decap CMS**, in the `admin/` folder) is **Git-based** - it saves edits by committing them to a **GitHub repository**, not directly to SiteGround. So to use the visual editor, the site's source needs to live in a free GitHub repo, and you connect the editor to it. This is free, but it's a one-time technical setup. **Three realistic paths:**
+The free editor included here (**Decap CMS**, in the `admin/` folder) is **Git-based** - it saves edits by committing them to a **GitHub repository**, not to a web server. So to use the visual editor, the site's source needs to live in a free GitHub repo, and you connect the editor to it. This is free, but it's a one-time technical setup. **Three realistic paths:**
 
 | Path | Effort | Who it's for |
 |------|--------|--------------|
-| **6a. Edit the HTML directly** | None to set up | The text is plain English inside the `.html` files. Open in SiteGround File Manager's editor (or Notepad/VS Code), change the words between the tags, save/upload. Best for occasional small edits. |
-| **6b. Decap CMS + GitHub + Netlify** *(recommended if you want a real dashboard)* | ~30 min one-time | Put the site in a free GitHub repo, deploy via **Netlify** (also free, and it gives you the login system Decap needs out of the box), point your domain at Netlify instead of SiteGround. Then `yourdomain/admin` is a friendly editor. |
+| **6a. Edit the HTML directly** | None to set up | The text is plain English inside the `.html` files. Open the file in Notepad/VS Code (or ask Claude), change the words between the tags, then publish with `/preview` and `/publish`. Best for occasional small edits. |
+| **6b. Decap CMS + GitHub + Netlify** *(recommended if you want a real dashboard)* | ~30 min one-time | The site already lives on GitHub + Netlify and the domain already points at Netlify, so only the Decap login setup below remains. Then `yourdomain/admin` is a friendly editor. |
 | **6c. Keep WordPress** | n/a | If a full visual page-builder is essential, the old WordPress is still the easiest CMS - but you lose the speed/SEO benefits of the static build. Not recommended given your goals. |
 
 ### If you choose 6b (Decap CMS dashboard)
@@ -142,7 +146,7 @@ The free editor included here (**Decap CMS**, in the `admin/` folder) is **Git-b
 4. In Netlify: **Identity → Enable**, then **Identity → Services → Enable Git Gateway**. Invite yourself as a user.
 5. Edit `admin/config.yml`: set `repo:` to `your-username/primegate-website`. (With Netlify Identity + Git Gateway you can even change `backend` to `git-gateway` for the simplest login.)
 6. Visit `your-netlify-site/admin/` → log in → edit Contact details, Testimonials and FAQs through a friendly form. Publishing commits to GitHub and Netlify re-deploys automatically in seconds.
-7. To use your real domain, point primegateconsultancy.com at Netlify (Netlify gives exact DNS instructions; free SSL included).
+7. Already done: primegateconsultancy.com uses Netlify DNS (since 11 Nov 2026), with free SSL.
 
 > Note: out of the box the CMS is set up to edit the **safe, frequently-changed bits** - contact details, testimonials, FAQs (stored as small files in a `content/` folder). Turning *every* page's full body copy into CMS-editable fields is a small additional dev task; for now, full-page copy edits are done per Path 6a.
 
@@ -158,7 +162,7 @@ The free editor included here (**Decap CMS**, in the `admin/` folder) is **Git-b
 - **JSON-LD structured data on every page** - EducationalOrganization, WebSite and Organization, plus Service (with an OfferCatalog), FAQPage, BreadcrumbList, AboutPage and ContactPage. This is what helps you show up as a rich result in Google *and* get cited by AI assistants. Includes the real NAP, `foundingDate` and `sameAs` (Instagram + LinkedIn).
 - `robots.txt` that explicitly welcomes AI crawlers (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-Web, PerplexityBot, Google-Extended, Applebot-Extended) so Primegate can be cited in AI answers.
 - **`llms.txt`** - a plain-text summary of the business and its four service areas written specifically for AI assistants (the emerging standard for LLM / AI-Overview citation).
-- **Performance layer:** `.htaccess` adds GZIP compression, browser caching and HTTPS/www redirects; the homepage preloads its hero image (faster LCP); images use responsive `srcset`/`<picture>` and lazy-loading; fonts use `display: swap`. No frameworks, single CSS/JS file.
+- **Performance layer:** Netlify serves everything compressed over HTTPS; `netlify.toml` sets browser caching, security headers and redirects; the homepage preloads its hero image (faster LCP); images use responsive `srcset`/`<picture>` and lazy-loading; fonts use `display: swap`. No frameworks, single CSS/JS file.
 - `sitemap.xml` (with `lastmod`), `site.webmanifest`, a branded `404.html`, semantic headings, and a mobile-first responsive layout.
 
 **Do this after the site is live:**

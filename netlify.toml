@@ -120,6 +120,19 @@
   status = 404
   force = true
 
+# Repo docs are not public pages
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.htaccess"
+  to = "/404.html"
+  status = 404
+  force = true
+
 [[redirects]]
   from = "/about.html"
   to = "/about"
@@ -224,7 +237,13 @@
 
 [[redirects]]
   from = "/management-consulting.html"
-  to = "/management-consulting"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/management-consulting"
+  to = "/"
   status = 301
   force = true
 
@@ -282,6 +301,205 @@
   status = 301
   force = true
 
+# ---- Every remaining .html URL 301s to its clean URL (Search Console showed both indexed) ----
+[[redirects]]
+  from = "/ajman-university.html"
+  to = "/ajman-university"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/alpine-swiss-business-school.html"
+  to = "/alpine-swiss-business-school"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/american-university-in-the-emirates.html"
+  to = "/american-university-in-the-emirates"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/bachelor-hons-tourism-hospitality-management-malta.html"
+  to = "/bachelor-hons-tourism-hospitality-management-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/bachelor-hons-travel-and-tourism-malta.html"
+  to = "/bachelor-hons-travel-and-tourism-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog-best-country-to-study-abroad.html"
+  to = "/blog-best-country-to-study-abroad"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog-study-in-cyprus.html"
+  to = "/blog-study-in-cyprus"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog-study-in-europe.html"
+  to = "/blog-study-in-europe"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/bsc-computing-malta.html"
+  to = "/bsc-computing-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/bsc-management-malta.html"
+  to = "/bsc-management-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/construction-technical-trades-courses-italy.html"
+  to = "/construction-technical-trades-courses-italy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/cyprus-airways-flight-academy.html"
+  to = "/cyprus-airways-flight-academy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/diploma-applied-it-essentials-malta.html"
+  to = "/diploma-applied-it-essentials-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/diploma-hospitality-malta.html"
+  to = "/diploma-hospitality-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/diploma-management-malta.html"
+  to = "/diploma-management-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/diploma-supply-chain-management-logistics-malta.html"
+  to = "/diploma-supply-chain-management-logistics-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/diploma-travel-and-tourism-malta.html"
+  to = "/diploma-travel-and-tourism-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/fashion-beauty-personal-care-courses-italy.html"
+  to = "/fashion-beauty-personal-care-courses-italy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/frederick-university.html"
+  to = "/frederick-university"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/healthcare-social-care-courses-italy.html"
+  to = "/healthcare-social-care-courses-italy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/hospitality-tourism-culinary-courses-italy.html"
+  to = "/hospitality-tourism-culinary-courses-italy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/it-digital-automation-courses-italy.html"
+  to = "/it-digital-automation-courses-italy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/mba-malta.html"
+  to = "/mba-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/msc-elderly-care-management-malta.html"
+  to = "/msc-elderly-care-management-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/msc-healthcare-management-leadership-malta.html"
+  to = "/msc-healthcare-management-leadership-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/msc-hospitality-management-malta.html"
+  to = "/msc-hospitality-management-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/msc-management-malta.html"
+  to = "/msc-management-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/msc-public-health-malta.html"
+  to = "/msc-public-health-malta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/pa-college.html"
+  to = "/pa-college"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/refund-policy.html"
+  to = "/refund-policy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/terms.html"
+  to = "/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/university-of-western-macedonia.html"
+  to = "/university-of-western-macedonia"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/university-of-york-europe-campus.html"
+  to = "/university-of-york-europe-campus"
+  status = 301
+  force = true
+
 # ---- Friendly 404 ----
 # ---- Legacy WordPress URLs (from Search Console 404 report, Oct 2026) ----
 # Only pages with a genuine equivalent are redirected; retired content stays 404.
@@ -305,7 +523,7 @@
 
 [[redirects]]
   from = "/service/management-consulting/"
-  to = "/management-consulting"
+  to = "/"
   status = 301
   force = true
 

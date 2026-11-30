@@ -1,7 +1,7 @@
 {
   "name": "Primegate Consultancy",
-  "short_name": "Primegate",
-  "description": "International education advisory and management consulting in Dubai.",
+  "short_name": "Primegate Consultancy",
+  "description": "International education consultancy in Dubai.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0B1F4D",

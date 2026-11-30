@@ -1,5 +1,7 @@
-# ===== Primegate Consultancy - performance, caching & security =====
-# Works on SiteGround (Apache). Safe to upload alongside the site files.
+# ===== LEGACY - NOT USED =====
+# This file was for the old SiteGround (Apache) host. The site now runs on Netlify,
+# which ignores .htaccess. Caching, security headers and redirects live in netlify.toml.
+# Kept only for reference; safe to delete.
 
 # ---- GZIP / Deflate compression ----
 <IfModule mod_deflate.c>
