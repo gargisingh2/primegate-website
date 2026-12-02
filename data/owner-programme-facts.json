@@ -680,46 +680,46 @@
   },
   "york-europe-campus": {
     "fee_label": "Tuition per year",
-    "fee_note": "2026-27 tuition. Primegate Consultancy shares the full payment plan with your offer.",
+    "fee_note": "2027-28 tuition. Primegate Consultancy shares the full payment plan with your offer.",
     "programmes": {
       "Business Studies BA (Hons): Accounting and Finance": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "Business Studies BA (Hons): Management": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "Business Studies BA (Hons): Marketing": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "Business Studies BA (Hons): Hotel and Hospitality Management": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "Computer Science BSc (Hons): General": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "Computer Science BSc (Hons): Artificial Intelligence and Data Science": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "Computer Science BSc (Hons): Business Informatics": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "Computer Science BSc (Hons): Web Technologies": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "Communication and Digital Media BA (Hons)": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       },
       "English Language, Linguistics and Literature BA (Hons)": {
-        "fee": 7900,
+        "fee": 8900,
         "years": 4
       }
     }
