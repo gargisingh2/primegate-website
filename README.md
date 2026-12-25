@@ -198,6 +198,16 @@ node tools/add-toc.mjs
 
 It is safe to re-run. Existing section ids are never changed, so published section links keep working.
 
+## Conversion tracking: every page and CTA
+
+`js/analytics.js` sends contact clicks (WhatsApp, email, phone, contact page, form buttons) and Zoho form submissions to GA4. After adding a page, CTA or form, and before every push, run:
+
+```bash
+node tools/check-tracking.mjs
+```
+
+It lists any page, contact link or form that is not tracked. A new Zoho form must be added to `FORMS` in `js/analytics.js`; a new kind of contact link needs its own event there.
+
 ## Page speed: fonts, critical CSS, images, video
 
 - **Fonts** are self-hosted in `fonts/` (Playfair Display, Montserrat; latin + latin-ext, `font-display: swap`). The @font-face rules live in `css/fonts.css`. No Google Fonts requests.
