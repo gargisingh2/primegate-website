@@ -117,15 +117,46 @@
     var label = (a.textContent || "").replace(/\s+/g, " ").trim();
     var place = a.closest("header") ? "header" : a.closest("footer") ? "footer" : a.closest(".wa-float") ? "floating" : a.closest(".cta-box") ? "article_box" : "page";
     if (/wa\.me\//.test(href)) { track("whatsapp_click", { link_location: place, link_text: label.slice(0, 80) }); return; }
+    // Never send the address itself to GA4: "info" is the shared inbox, anything else is "other".
+    if (/^mailto:/i.test(href)) { track("email_click", { link_location: place, email_inbox: /^mailto:info@/i.test(href) ? "info" : "other" }); return; }
+    if (/^tel:/i.test(href)) { track("phone_click", { link_location: place }); return; }
     var ev = CTA_BY_ATTR[a.getAttribute("data-cta")];
     if (!ev) {
       var low = label.toLowerCase();
       for (var i = 0; i < CTA_EVENTS.length; i++) if (low.indexOf(CTA_EVENTS[i][0]) === 0) { ev = CTA_EVENTS[i][1]; break; }
     }
-    if (ev) track(ev, { link_location: place, link_url: href.slice(0, 120) });
+    if (ev) { track(ev, { link_location: place, link_url: href.slice(0, 120) }); return; }
+    // Anything left that jumps to a form, or leads to the contact page (menu, footer, "Send an enquiry").
+    if (a.hasAttribute("data-to-form")) { track("form_button_click", { link_location: place, link_text: label.slice(0, 80) }); return; }
+    if (a.hostname === location.hostname && /^\/contact(\.html)?\/?$/.test(a.pathname)) track("contact_click", { link_location: place, link_text: label.slice(0, 80) });
   }, true);
 
-  document.addEventListener("pgc:form-submit", function (e) { track("form_submit", { form: (e.detail && e.detail.form) || "enquiry" }); });
+  /* ---------- Zoho form submissions ----------
+     The forms are Zoho iframes, so their content can't be read from here. After a successful
+     submission Zoho moves the iframe to its thank-you page, which fires a second "load" on it.
+     A load counts as a submission only if this same form had already loaded AND the visitor
+     (or Zoho's own autofocus) has put focus in it. Counted once per loaded form. Only the form type is sent, never answers.
+     Needs Zoho's thank-you page to open in the same frame: re-test if that setting changes.
+     Not named "form_submit": GA4 sends its own event with that name (e.g. for site search). */
+  var FORMS = { StudyAbroadEnquiry: "student", UniversityPartnershipEnquiry: "university", PGCPartnerApplicationForm: "agent" };
+  var frames = new WeakMap();
+  function zohoForm(f) {
+    var m = f && f.tagName === "IFRAME" && /^https:\/\/forms\.zohopublic\.[a-z]+\/[^\/]+\/form\/([^\/?]+)/.exec(f.src);
+    return m ? FORMS[m[1]] || "other" : null;
+  }
+  function markUsed() {
+    var s = frames.get(document.activeElement);
+    if (s) s.used = true;
+  }
+  window.addEventListener("blur", function () { setTimeout(markUsed, 0); });   // focus moved into an iframe
+  document.addEventListener("load", function (e) {                             // "load" doesn't bubble: capture it
+    var f = e.target, form = zohoForm(f);
+    if (!form) return;
+    var s = frames.get(f);
+    if (!s || s.src !== f.src) { frames.set(f, { src: f.src, used: false, sent: false }); return; }
+    markUsed();
+    if (s.used && !s.sent) { s.sent = true; track("enquiry_form_submit", { form: form }); }
+  }, true);
 
   /* ---------- consent banner + settings panel ---------- */
   var banner, panel, lastFocus;
